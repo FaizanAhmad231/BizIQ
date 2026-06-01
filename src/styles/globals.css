@@ -1,0 +1,119 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Bebas+Neue&family=Barlow+Condensed:wght@400;700;900&display=swap');
+
+:root {
+  /* DANZAN Core Colors */
+  --red: #E00000;          /* Slash Red (EDGE) - CTA, highlights, tension */
+  --yellow: #FFD300;       /* Signal Yellow (HEAT) - Primary accents, highlights */
+  --dark-teal: #2C5555;    /* Grind Teal (DEPTH) - Supporting/depth backgrounds */
+  --black: #1F1F1F;        /* Raw Ground (VOID) - Core dark canvas */
+  --white: #FFFFFF;        /* Typography on dark canvas */
+  
+  /* UI Element Mappings */
+  --bg: var(--black);
+  --surface: #272C2C;      /* Combined Void/Teal deep grey-teal */
+  --surface2: #323A3A;     /* Hover states */
+  --surface3: #3E4949;     /* Active selection */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  
+  --text: var(--white);
+  --text-muted: rgba(255, 255, 255, 0.55);
+  --text-disabled: rgba(255, 255, 255, 0.25);
+  --text-dark: #000000;
+  
+  /* Fonts */
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'Barlow Condensed', sans-serif;
+  --font-ui: 'Space Grotesk', sans-serif;
+  
+  /* Spacing Scale */
+  --sp-xs: 4px;
+  --sp-sm: 8px;
+  --sp-md: 16px;
+  --sp-lg: 24px;
+  --sp-xl: 40px;
+  --sp-2xl: 64px;
+  --sp-3xl: 96px;
+  
+  /* Borders & Radius */
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  
+  --stroke-hairline: 0.5px;
+  --stroke-rule: 1px;
+  --stroke-bold: 2px;
+  
+  /* Transitions */
+  --t-fast: cubic-bezier(0.22, 1, 0.36, 1) 250ms; /* Slash In */
+  --t-snap: cubic-bezier(0.77, 0, 0.18, 1) 350ms; /* Grind Push */
+  --t-flow: cubic-bezier(0.45, 0, 0.55, 1) 200ms; /* Raw Flow */
+  --t-spring: cubic-bezier(0.34, 1.56, 0.64, 1) 450ms; /* Burst */
+}
+
+/* Reset */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--dark-teal);
+  border-radius: var(--radius-none);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--yellow);
+}
+
+/* Utility Animations */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.blink-dot {
+  animation: blink 2s ease-in-out infinite;
+}
+
+/* Base styles for standard UI elements */
+input, select, textarea, button {
+  font-family: inherit;
+  color: inherit;
+  outline: none;
+}
+
+/* Dynamic glow and visual effects */
+.glow-yellow {
+  box-shadow: 0 0 15px rgba(255, 211, 0, 0.15);
+}
+
+.glow-red {
+  box-shadow: 0 0 15px rgba(224, 0, 0, 0.2);
+}

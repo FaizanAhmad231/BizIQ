@@ -1,0 +1,795 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Bebas+Neue&family=Barlow+Condensed:wght@400;700;900&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --red:#E00000;
+  --yellow:#FFD300;
+  --dark-teal:#2C5555;
+  --black:#1F1F1F;
+  --white:#FFFFFF;
+  --font-display:'Bebas Neue',sans-serif;
+  --font-body:'Barlow Condensed',sans-serif;
+  --font-ui:'Space Grotesk',sans-serif;
+}
+
+body{
+  background:var(--black);
+  color:var(--white);
+  font-family:var(--font-ui);
+  min-height:100vh;
+  padding:0;
+}
+
+/* ── TOP NAV ── */
+.nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 32px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  position:sticky;
+  top:0;
+  background:rgba(31,31,31,0.97);
+  backdrop-filter:blur(8px);
+  z-index:100;
+}
+.nav-logo{
+  font-family:var(--font-display);
+  font-size:22px;
+  letter-spacing:0.12em;
+  color:var(--yellow);
+}
+.nav-badge{
+  font-size:10px;
+  letter-spacing:0.2em;
+  color:rgba(255,255,255,0.35);
+  text-transform:uppercase;
+}
+.nav-tag{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:11px;
+  letter-spacing:0.15em;
+  color:rgba(255,255,255,0.4);
+  border:1px solid rgba(255,255,255,0.12);
+  padding:4px 12px;
+  border-radius:2px;
+}
+.nav-tag span{width:6px;height:6px;background:var(--red);border-radius:50%;display:inline-block;animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3};}
+
+/* ── HERO ── */
+.hero{
+  position:relative;
+  padding:72px 32px 56px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  overflow:hidden;
+}
+.hero-eyebrow{
+  font-size:11px;
+  letter-spacing:0.3em;
+  color:var(--red);
+  text-transform:uppercase;
+  margin-bottom:20px;
+}
+.hero-title{
+  font-family:var(--font-display);
+  font-size:clamp(52px,9vw,92px);
+  line-height:0.92;
+  letter-spacing:0.04em;
+  color:var(--white);
+  margin-bottom:12px;
+}
+.hero-title em{color:var(--yellow);font-style:normal;}
+.hero-title .slash{color:var(--red);}
+.hero-subtitle{
+  font-family:var(--font-body);
+  font-size:18px;
+  letter-spacing:0.08em;
+  color:rgba(255,255,255,0.4);
+  max-width:480px;
+  margin-top:16px;
+  line-height:1.5;
+  text-transform:uppercase;
+}
+.hero-meta{
+  display:flex;
+  gap:32px;
+  margin-top:40px;
+  flex-wrap:wrap;
+}
+.hero-meta-item{display:flex;flex-direction:column;gap:4px;}
+.hero-meta-label{font-size:10px;letter-spacing:0.25em;color:rgba(255,255,255,0.3);text-transform:uppercase;}
+.hero-meta-value{font-family:var(--font-body);font-size:15px;font-weight:700;letter-spacing:0.06em;color:var(--white);}
+.hero-bg-text{
+  position:absolute;
+  right:-20px;
+  top:20px;
+  font-family:var(--font-display);
+  font-size:180px;
+  color:rgba(255,255,255,0.025);
+  pointer-events:none;
+  letter-spacing:0.1em;
+  user-select:none;
+}
+
+/* ── SECTION STRUCTURE ── */
+.section{
+  padding:56px 32px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.section-header{
+  display:flex;
+  align-items:baseline;
+  gap:16px;
+  margin-bottom:40px;
+}
+.section-num{
+  font-size:11px;
+  letter-spacing:0.25em;
+  color:var(--red);
+  font-family:var(--font-ui);
+  font-weight:500;
+}
+.section-title{
+  font-family:var(--font-display);
+  font-size:32px;
+  letter-spacing:0.08em;
+  color:var(--white);
+}
+.section-rule{
+  flex:1;
+  height:1px;
+  background:linear-gradient(to right, rgba(255,255,255,0.15), transparent);
+  margin-left:8px;
+}
+
+/* ── COLOR SYSTEM ── */
+.color-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.06);
+}
+.color-swatch{
+  padding:32px 20px 20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  min-height:180px;
+  position:relative;
+}
+.swatch-red{background:var(--red);}
+.swatch-yellow{background:var(--yellow);}
+.swatch-teal{background:var(--dark-teal);}
+.swatch-black{background:var(--black);border:1px solid rgba(255,255,255,0.1);}
+.swatch-name{
+  font-family:var(--font-display);
+  font-size:22px;
+  letter-spacing:0.06em;
+  line-height:1;
+  margin-bottom:8px;
+}
+.swatch-red .swatch-name,.swatch-yellow .swatch-name,.swatch-teal .swatch-name{color:rgba(0,0,0,0.7);}
+.swatch-black .swatch-name{color:rgba(255,255,255,0.8);}
+.swatch-hex{font-family:var(--font-ui);font-size:12px;letter-spacing:0.1em;font-weight:500;}
+.swatch-red .swatch-hex,.swatch-yellow .swatch-hex,.swatch-teal .swatch-hex{color:rgba(0,0,0,0.45);}
+.swatch-black .swatch-hex{color:rgba(255,255,255,0.35);}
+.swatch-role{
+  position:absolute;
+  top:16px;
+  right:16px;
+  font-size:9px;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  font-weight:700;
+}
+.swatch-red .swatch-role,.swatch-yellow .swatch-role,.swatch-teal .swatch-role{color:rgba(0,0,0,0.4);}
+.swatch-black .swatch-role{color:rgba(255,255,255,0.3);}
+.swatch-bar{
+  position:absolute;
+  top:0;left:0;right:0;
+  height:4px;
+}
+.swatch-red .swatch-bar{background:rgba(0,0,0,0.2);}
+.swatch-yellow .swatch-bar{background:rgba(0,0,0,0.12);}
+.swatch-teal .swatch-bar{background:rgba(255,255,255,0.15);}
+.swatch-black .swatch-bar{background:var(--red);}
+
+/* COLOR USAGE GUIDE */
+.usage-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-top:24px;
+}
+.usage-card{
+  padding:20px;
+  border:1px solid rgba(255,255,255,0.08);
+  background:rgba(255,255,255,0.025);
+}
+.usage-card-label{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:12px;}
+.usage-pair{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.usage-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.usage-text{font-size:13px;color:rgba(255,255,255,0.55);line-height:1.4;}
+
+/* ── TYPOGRAPHY ── */
+.type-showcase{display:flex;flex-direction:column;gap:1px;}
+.type-row{
+  display:grid;
+  grid-template-columns:160px 1fr 180px;
+  align-items:baseline;
+  gap:24px;
+  padding:24px 0;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.type-meta-name{font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--red);font-weight:500;}
+.type-meta-spec{font-size:11px;color:rgba(255,255,255,0.25);margin-top:4px;line-height:1.6;}
+.type-sample-label{font-size:11px;letter-spacing:0.08em;color:rgba(255,255,255,0.2);}
+
+/* SPACING SCALE */
+.spacing-rows{display:flex;flex-direction:column;gap:12px;margin-top:8px;}
+.spacing-row{display:flex;align-items:center;gap:16px;}
+.spacing-bar-wrap{flex:1;background:rgba(255,255,255,0.05);height:20px;position:relative;}
+.spacing-bar{height:100%;background:var(--dark-teal);position:relative;}
+.spacing-bar::after{content:'';position:absolute;right:0;top:0;bottom:0;width:2px;background:var(--yellow);}
+.spacing-label{font-size:11px;color:rgba(255,255,255,0.35);letter-spacing:0.1em;min-width:50px;}
+.spacing-value{font-family:var(--font-ui);font-size:11px;color:rgba(255,255,255,0.25);min-width:48px;text-align:right;}
+
+/* ── GRID SYSTEM ── */
+.grid-demo{
+  position:relative;
+  height:200px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.06);
+  overflow:hidden;
+  margin-bottom:24px;
+}
+.grid-col{
+  position:absolute;
+  top:0;bottom:0;
+  background:rgba(253,211,0,0.04);
+  border-left:1px solid rgba(253,211,0,0.15);
+}
+.grid-gutter{
+  position:absolute;
+  top:0;bottom:0;
+  background:rgba(44,85,85,0.12);
+}
+.grid-label-row{
+  position:absolute;
+  bottom:12px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:10px;
+  letter-spacing:0.2em;
+  color:rgba(255,211,0,0.4);
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.grid-specs{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.06);
+}
+.grid-spec{padding:20px;background:rgba(255,255,255,0.02);}
+.grid-spec-label{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:6px;}
+.grid-spec-value{font-family:var(--font-display);font-size:26px;letter-spacing:0.06em;color:var(--yellow);}
+.grid-spec-unit{font-size:12px;color:rgba(255,211,0,0.4);margin-left:4px;}
+
+/* ── BRAND MARKS ── */
+.mark-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:1px;
+  background:rgba(255,255,255,0.06);
+}
+.mark-cell{
+  padding:36px 24px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  background:var(--black);
+}
+.mark-cell.yellow-bg{background:var(--yellow);}
+.mark-cell.red-bg{background:var(--red);}
+.mark-cell.teal-bg{background:var(--dark-teal);}
+.mark-symbol{font-family:var(--font-display);font-size:40px;letter-spacing:0.04em;line-height:1;}
+.mark-label{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.25);}
+.yellow-bg .mark-symbol,.red-bg .mark-symbol{color:rgba(0,0,0,0.8);}
+.yellow-bg .mark-label{color:rgba(0,0,0,0.35);}
+.red-bg .mark-label{color:rgba(0,0,0,0.35);}
+.teal-bg .mark-label{color:rgba(255,255,255,0.35);}
+
+/* ── MOTION ── */
+.motion-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.motion-card{
+  padding:24px;
+  border:1px solid rgba(255,255,255,0.07);
+  position:relative;
+}
+.motion-preview{
+  height:60px;
+  display:flex;
+  align-items:center;
+  padding:0 0 16px;
+}
+.motion-dot{
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:var(--yellow);
+}
+.motion-dot.ease-out{animation:slide-out 2.4s cubic-bezier(0.22,1,0.36,1) infinite;}
+.motion-dot.ease-in-out{animation:slide-out 2.4s cubic-bezier(0.45,0,0.55,1) infinite;}
+.motion-dot.sharp{animation:slide-out 2.4s cubic-bezier(0.77,0,0.18,1) infinite;}
+.motion-dot.spring{animation:slide-out 2.4s cubic-bezier(0.34,1.56,0.64,1) infinite;}
+@keyframes slide-out{0%,100%{transform:translateX(0)}50%{transform:translateX(200px)}}
+.motion-name{font-family:var(--font-display);font-size:18px;letter-spacing:0.06em;color:var(--white);margin-bottom:4px;}
+.motion-spec{font-size:11px;color:rgba(255,255,255,0.25);font-family:monospace;margin-bottom:8px;}
+.motion-use{font-size:12px;color:rgba(255,255,255,0.4);line-height:1.5;}
+
+/* ── COMPONENT TOKENS ── */
+.token-table{width:100%;border-collapse:collapse;}
+.token-table th{text-align:left;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.06);}
+.token-table td{font-size:12px;color:rgba(255,255,255,0.55);padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle;}
+.token-table td:first-child{font-family:monospace;color:rgba(253,211,0,0.7);font-size:11px;}
+.token-table tr:hover td{background:rgba(255,255,255,0.02);}
+.token-preview{display:inline-block;margin-left:8px;vertical-align:middle;}
+
+/* ── PRINCIPLES ── */
+.principles-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.06);
+}
+.principle{
+  padding:28px 24px;
+  background:var(--black);
+  position:relative;
+}
+.principle-num{
+  font-family:var(--font-display);
+  font-size:64px;
+  color:rgba(255,255,255,0.04);
+  position:absolute;
+  top:8px;right:16px;
+  line-height:1;
+  pointer-events:none;
+}
+.principle-title{
+  font-family:var(--font-display);
+  font-size:22px;
+  letter-spacing:0.06em;
+  color:var(--yellow);
+  margin-bottom:10px;
+}
+.principle-body{font-size:13px;color:rgba(255,255,255,0.45);line-height:1.7;max-width:340px;}
+.principle-tag{
+  display:inline-block;
+  margin-top:12px;
+  font-size:9px;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  border:1px solid rgba(224,0,0,0.3);
+  color:rgba(224,0,0,0.6);
+  padding:3px 8px;
+}
+
+/* ── FOOTER ── */
+.doc-footer{
+  padding:32px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-top:1px solid rgba(255,255,255,0.06);
+}
+.footer-logo{font-family:var(--font-display);font-size:18px;letter-spacing:0.1em;color:rgba(255,255,255,0.2);}
+.footer-meta{font-size:11px;color:rgba(255,255,255,0.15);letter-spacing:0.1em;}
+
+</style>
+
+<!-- NAV -->
+<nav class="nav">
+  <div>
+    <div class="nav-logo">DANZAN</div>
+    <div class="nav-badge">Design Architecture Docs</div>
+  </div>
+  <div class="nav-tag">
+    <span></span>
+    V1.0 · 2026
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg-text">DAN</div>
+  <div class="hero-eyebrow">Design Architecture Documentation</div>
+  <h1 class="hero-title">
+    <em>断</em><span class="slash">/</span><em>斬</em><br>
+    DANZAN
+  </h1>
+  <p class="hero-subtitle">A highly creative street culture IP — designed for the raw era</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Brand Category</span>
+      <span class="hero-meta-value">Street Culture IP</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Aesthetic</span>
+      <span class="hero-meta-value">Raw · Brutal · Kinetic</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Colour Palette</span>
+      <span class="hero-meta-value">4 Core Colours</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Design by</span>
+      <span class="hero-meta-value">@JIEJOE</span>
+    </div>
+  </div>
+</div>
+
+<!-- 01 COLOUR SYSTEM -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <span class="section-title">COLOUR SYSTEM</span>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="color-grid">
+    <div class="color-swatch swatch-red">
+      <div class="swatch-bar"></div>
+      <div class="swatch-role">Slash Red</div>
+      <div class="swatch-name">EDGE</div>
+      <div class="swatch-hex">#E00000</div>
+    </div>
+    <div class="color-swatch swatch-yellow">
+      <div class="swatch-bar"></div>
+      <div class="swatch-role">Signal Yellow</div>
+      <div class="swatch-name">HEAT</div>
+      <div class="swatch-hex">#FFD300</div>
+    </div>
+    <div class="color-swatch swatch-teal">
+      <div class="swatch-bar"></div>
+      <div class="swatch-role">Grind Teal</div>
+      <div class="swatch-name">DEPTH</div>
+      <div class="swatch-hex">#2C5555</div>
+    </div>
+    <div class="color-swatch swatch-black">
+      <div class="swatch-bar"></div>
+      <div class="swatch-role">Raw Ground</div>
+      <div class="swatch-name">VOID</div>
+      <div class="swatch-hex">#1F1F1F</div>
+    </div>
+  </div>
+
+  <div class="usage-grid">
+    <div class="usage-card">
+      <div class="usage-card-label">Primary Usage</div>
+      <div class="usage-pair"><div class="usage-dot" style="background:var(--yellow)"></div><div class="usage-text">Primary background — dominant canvas, maximum visibility</div></div>
+      <div class="usage-pair"><div class="usage-dot" style="background:var(--black)"></div><div class="usage-text">Graphics, type, dark backgrounds, structural elements</div></div>
+    </div>
+    <div class="usage-card">
+      <div class="usage-card-label">Accent Usage</div>
+      <div class="usage-pair"><div class="usage-dot" style="background:var(--red)"></div><div class="usage-text">CTA strokes, tension lines, UI highlights, underlines</div></div>
+      <div class="usage-pair"><div class="usage-dot" style="background:var(--dark-teal)"></div><div class="usage-text">Supporting backgrounds, muted zones, depth contrast</div></div>
+    </div>
+    <div class="usage-card">
+      <div class="usage-card-label">Contrast Ratios</div>
+      <div class="usage-pair"><div class="usage-dot" style="background:var(--black)"></div><div class="usage-text">Black on Yellow — 17.1:1 (AAA WCAG)</div></div>
+      <div class="usage-pair"><div class="usage-dot" style="background:var(--white)"></div><div class="usage-text">White on Teal — 4.8:1 (AA WCAG)</div></div>
+    </div>
+    <div class="usage-card">
+      <div class="usage-card-label">Do Not Combine</div>
+      <div class="usage-pair"><div class="usage-dot" style="background:var(--red)"></div><div class="usage-text">Red on Yellow — low contrast, reserved for special strokes only</div></div>
+      <div class="usage-pair"><div class="usage-dot" style="background:var(--dark-teal)"></div><div class="usage-text">Teal on Black — use only at 24px+ with bold weight</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 TYPOGRAPHY -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <span class="section-title">TYPOGRAPHY SYSTEM</span>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="type-showcase">
+    <div class="type-row">
+      <div>
+        <div class="type-meta-name">Display / Hero</div>
+        <div class="type-meta-spec">Bebas Neue<br>Tracking +0.04em<br>UPPERCASE ONLY</div>
+      </div>
+      <div style="font-family:var(--font-display);font-size:56px;letter-spacing:0.04em;color:var(--yellow);line-height:1;">DAN ZAN</div>
+      <div class="type-sample-label">Hero, Wordmarks<br>Poster scale</div>
+    </div>
+    <div class="type-row">
+      <div>
+        <div class="type-meta-name">Heading / Section</div>
+        <div class="type-meta-spec">Bebas Neue<br>32–48px<br>Tracking +0.06em</div>
+      </div>
+      <div style="font-family:var(--font-display);font-size:40px;letter-spacing:0.06em;color:var(--white);line-height:1;">SLASH THE RULES</div>
+      <div class="type-sample-label">Section headers<br>Feature callouts</div>
+    </div>
+    <div class="type-row">
+      <div>
+        <div class="type-meta-name">Sub-heading</div>
+        <div class="type-meta-spec">Barlow Condensed<br>700 weight<br>20–28px</div>
+      </div>
+      <div style="font-family:var(--font-body);font-size:24px;font-weight:700;letter-spacing:0.08em;color:var(--white);text-transform:uppercase;line-height:1.2;">GRIND THE RAW</div>
+      <div class="type-sample-label">Labels, tags<br>Navigation</div>
+    </div>
+    <div class="type-row">
+      <div>
+        <div class="type-meta-name">Body Copy</div>
+        <div class="type-meta-spec">Barlow Condensed<br>400 weight<br>16–18px</div>
+      </div>
+      <div style="font-family:var(--font-body);font-size:17px;color:rgba(255,255,255,0.65);line-height:1.6;max-width:480px;">A highly creative street culture IP designed for the raw era. Breaks convention with fractured geometry and calligraphic chaos.</div>
+      <div class="type-sample-label">Descriptions<br>Body paragraphs</div>
+    </div>
+    <div class="type-row">
+      <div>
+        <div class="type-meta-name">UI / Micro</div>
+        <div class="type-meta-spec">Space Grotesk<br>500 weight<br>10–13px</div>
+      </div>
+      <div style="font-family:var(--font-ui);font-size:11px;font-weight:500;letter-spacing:0.25em;color:rgba(255,255,255,0.4);text-transform:uppercase;">DESIGN BY @JIEJOE · 2026 · SUBSCRIBE</div>
+      <div class="type-sample-label">Eyebrows, captions<br>Metadata, badges</div>
+    </div>
+  </div>
+
+  <!-- Spacing Scale -->
+  <div style="margin-top:40px;">
+    <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.25);margin-bottom:20px;">Spacing Scale</div>
+    <div class="spacing-rows">
+      <div class="spacing-row"><div class="spacing-label">xs — 4px</div><div class="spacing-bar-wrap"><div class="spacing-bar" style="width:2%"></div></div><div class="spacing-value">Icon gap</div></div>
+      <div class="spacing-row"><div class="spacing-label">sm — 8px</div><div class="spacing-bar-wrap"><div class="spacing-bar" style="width:4%"></div></div><div class="spacing-value">Inline spacing</div></div>
+      <div class="spacing-row"><div class="spacing-label">md — 16px</div><div class="spacing-bar-wrap"><div class="spacing-bar" style="width:8%"></div></div><div class="spacing-value">Component padding</div></div>
+      <div class="spacing-row"><div class="spacing-label">lg — 24px</div><div class="spacing-bar-wrap"><div class="spacing-bar" style="width:12%"></div></div><div class="spacing-value">Section gap</div></div>
+      <div class="spacing-row"><div class="spacing-label">xl — 40px</div><div class="spacing-bar-wrap"><div class="spacing-bar" style="width:20%"></div></div><div class="spacing-value">Block padding</div></div>
+      <div class="spacing-row"><div class="spacing-label">2xl — 64px</div><div class="spacing-bar-wrap"><div class="spacing-bar" style="width:32%"></div></div><div class="spacing-value">Section padding</div></div>
+      <div class="spacing-row"><div class="spacing-label">3xl — 96px</div><div class="spacing-bar-wrap"><div class="spacing-bar" style="width:48%"></div></div><div class="spacing-value">Hero spacing</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 GRID SYSTEM -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <span class="section-title">GRID & LAYOUT</span>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="grid-demo">
+    <!-- 12 columns at 680px effective = ~48px each, gutter 16px -->
+    <div class="grid-col" style="left:0%;width:6.25%"></div>
+    <div class="grid-col" style="left:9.375%;width:6.25%"></div>
+    <div class="grid-col" style="left:18.75%;width:6.25%"></div>
+    <div class="grid-col" style="left:28.125%;width:6.25%"></div>
+    <div class="grid-col" style="left:37.5%;width:6.25%"></div>
+    <div class="grid-col" style="left:46.875%;width:6.25%"></div>
+    <div class="grid-col" style="left:56.25%;width:6.25%"></div>
+    <div class="grid-col" style="left:65.625%;width:6.25%"></div>
+    <div class="grid-col" style="left:75%;width:6.25%"></div>
+    <div class="grid-col" style="left:84.375%;width:6.25%"></div>
+    <div class="grid-col" style="left:93.75%;width:6.25%"></div>
+    <div class="grid-gutter" style="left:6.25%;width:3.125%"></div>
+    <div class="grid-label-row">12-COLUMN GRID · 16PX GUTTERS · 32PX MARGINS</div>
+  </div>
+
+  <div class="grid-specs">
+    <div class="grid-spec">
+      <div class="grid-spec-label">Columns</div>
+      <div class="grid-spec-value">12<span class="grid-spec-unit">col</span></div>
+    </div>
+    <div class="grid-spec">
+      <div class="grid-spec-label">Gutter Width</div>
+      <div class="grid-spec-value">16<span class="grid-spec-unit">px</span></div>
+    </div>
+    <div class="grid-spec">
+      <div class="grid-spec-label">Page Margin</div>
+      <div class="grid-spec-value">32<span class="grid-spec-unit">px</span></div>
+    </div>
+    <div class="grid-spec">
+      <div class="grid-spec-label">Max Content Width</div>
+      <div class="grid-spec-value">1400<span class="grid-spec-unit">px</span></div>
+    </div>
+    <div class="grid-spec">
+      <div class="grid-spec-label">Mobile Breakpoint</div>
+      <div class="grid-spec-value">640<span class="grid-spec-unit">px</span></div>
+    </div>
+    <div class="grid-spec">
+      <div class="grid-spec-label">Tablet Breakpoint</div>
+      <div class="grid-spec-value">1024<span class="grid-spec-unit">px</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 BRAND MARKS & LANGUAGE -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <span class="section-title">VISUAL LANGUAGE</span>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="mark-grid">
+    <div class="mark-cell yellow-bg">
+      <div class="mark-symbol" style="font-family:var(--font-display);color:rgba(0,0,0,0.85);">DAN ZAN</div>
+      <div class="mark-label" style="color:rgba(0,0,0,0.4);">Logotype on Yellow</div>
+    </div>
+    <div class="mark-cell red-bg">
+      <div class="mark-symbol" style="font-family:var(--font-display);color:var(--white);">DAN ZAN</div>
+      <div class="mark-label">Logotype on Red</div>
+    </div>
+    <div class="mark-cell teal-bg">
+      <div class="mark-symbol" style="font-family:var(--font-display);color:var(--yellow);">DAN ZAN</div>
+      <div class="mark-label">Logotype on Teal</div>
+    </div>
+    <div class="mark-cell" style="padding:24px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.3);">Geometric Vocabulary</div>
+      <div style="display:flex;gap:12px;align-items:flex-end;margin-top:20px;">
+        <svg width="40" height="40" viewBox="0 0 40 40"><polygon points="20,2 38,38 2,38" fill="none" stroke="var(--yellow)" stroke-width="1.5"/></svg>
+        <svg width="40" height="40" viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" fill="none" stroke="var(--red)" stroke-width="1.5"/></svg>
+        <svg width="40" height="40" viewBox="0 0 40 40"><line x1="4" y1="36" x2="36" y2="4" stroke="var(--white)" stroke-width="2"/><line x1="4" y1="20" x2="36" y2="20" stroke="var(--dark-teal)" stroke-width="1.5"/></svg>
+        <svg width="40" height="40" viewBox="0 0 40 40"><polygon points="20,4 28,18 40,22 28,28 30,40 20,32 10,40 12,28 0,22 12,18" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/></svg>
+      </div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.2);margin-top:8px;">Triangle · Square · Slash · Burst</div>
+    </div>
+    <div class="mark-cell" style="grid-column:span 2;padding:24px;">
+      <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:16px;">Slogans & Voice</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <span style="font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border:1px solid rgba(224,0,0,0.4);color:rgba(224,0,0,0.7);padding:5px 12px;">SLASH THE RULES</span>
+        <span style="font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border:1px solid rgba(255,211,0,0.4);color:rgba(255,211,0,0.7);padding:5px 12px;">GRIND THE RAW</span>
+        <span style="font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border:1px solid rgba(44,85,85,0.8);color:rgba(255,255,255,0.4);padding:5px 12px;">RAW ERA</span>
+        <span style="font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.3);padding:5px 12px;">SUBSCRIBE</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 MOTION LANGUAGE -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <span class="section-title">MOTION LANGUAGE</span>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="motion-grid">
+    <div class="motion-card">
+      <div class="motion-preview"><div class="motion-dot ease-out"></div></div>
+      <div class="motion-name">SLASH IN</div>
+      <div class="motion-spec">cubic-bezier(0.22, 1, 0.36, 1) · 300ms</div>
+      <div class="motion-use">Entry animations, hero reveals, element entrances. Fast aggressive deceleration — feels like a blade stopping.</div>
+    </div>
+    <div class="motion-card">
+      <div class="motion-preview"><div class="motion-dot sharp"></div></div>
+      <div class="motion-name">GRIND PUSH</div>
+      <div class="motion-spec">cubic-bezier(0.77, 0, 0.18, 1) · 400ms</div>
+      <div class="motion-use">Page transitions, drawer opens. Holds tension at start, snaps decisively — raw mechanical feel.</div>
+    </div>
+    <div class="motion-card">
+      <div class="motion-preview"><div class="motion-dot ease-in-out"></div></div>
+      <div class="motion-name">RAW FLOW</div>
+      <div class="motion-spec">cubic-bezier(0.45, 0, 0.55, 1) · 250ms</div>
+      <div class="motion-use">Hover states, color transitions, scroll-triggered reveals. Balanced, controlled energy.</div>
+    </div>
+    <div class="motion-card">
+      <div class="motion-preview"><div class="motion-dot spring"></div></div>
+      <div class="motion-name">BURST</div>
+      <div class="motion-spec">cubic-bezier(0.34, 1.56, 0.64, 1) · 500ms</div>
+      <div class="motion-use">Success states, badge appearances, icons. Slight overshoot for street-energy micro-reactions.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 DESIGN TOKENS -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <span class="section-title">DESIGN TOKENS</span>
+    <div class="section-rule"></div>
+  </div>
+
+  <table class="token-table">
+    <thead>
+      <tr>
+        <th>Token</th>
+        <th>Value</th>
+        <th>Usage</th>
+        <th>Preview</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>--color-slash</td><td>#E00000</td><td>CTA, tension, error states, underlines</td><td><span class="token-preview" style="width:24px;height:12px;background:#E00000;display:inline-block;"></span></td></tr>
+      <tr><td>--color-heat</td><td>#FFD300</td><td>Primary background, brand fill, highlights</td><td><span class="token-preview" style="width:24px;height:12px;background:#FFD300;display:inline-block;"></span></td></tr>
+      <tr><td>--color-depth</td><td>#2C5555</td><td>Supporting bg, depth zones, muted overlays</td><td><span class="token-preview" style="width:24px;height:12px;background:#2C5555;display:inline-block;"></span></td></tr>
+      <tr><td>--color-void</td><td>#1F1F1F</td><td>Dark canvas, type on light, graphic elements</td><td><span class="token-preview" style="width:24px;height:12px;background:#1F1F1F;border:1px solid rgba(255,255,255,0.15);display:inline-block;"></span></td></tr>
+      <tr><td>--radius-none</td><td>0px</td><td>Buttons, cards — sharp by default</td><td></td></tr>
+      <tr><td>--radius-sm</td><td>2px</td><td>Tags, badges, micro elements</td><td></td></tr>
+      <tr><td>--radius-md</td><td>4px</td><td>Inputs, secondary containers</td><td></td></tr>
+      <tr><td>--stroke-hairline</td><td>0.5px</td><td>Borders, dividers — default</td><td></td></tr>
+      <tr><td>--stroke-rule</td><td>1px</td><td>Section rules, emphasis borders</td><td></td></tr>
+      <tr><td>--stroke-bold</td><td>2px</td><td>Feature accents, slash motif</td><td></td></tr>
+      <tr><td>--font-display</td><td>Bebas Neue</td><td>All hero/heading text</td><td></td></tr>
+      <tr><td>--font-body</td><td>Barlow Condensed</td><td>Subheads, body, UI labels</td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 07 DESIGN PRINCIPLES -->
+<section class="section">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <span class="section-title">DESIGN PRINCIPLES</span>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="principles-grid">
+    <div class="principle">
+      <div class="principle-num">01</div>
+      <div class="principle-title">SLASH THE OBVIOUS</div>
+      <div class="principle-body">Reject conventional layouts. Use fractured geometry, unexpected angles, and collision-based compositions. The design should feel like it's mid-strike — never settled.</div>
+      <div class="principle-tag">Core Rule</div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">02</div>
+      <div class="principle-title">HEAT FIRST</div>
+      <div class="principle-body">Yellow dominates. It is the ground from which everything erupts. Use it boldly as background — let black graphics and red slashes explode off it. Never timid.</div>
+      <div class="principle-tag">Colour Rule</div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">03</div>
+      <div class="principle-title">RAW TEXTURE</div>
+      <div class="principle-body">Favour rough over polished. Brushstroke calligraphy coexists with crisp Latin type. Torn edges, sharp shards, ink-like geometry — imperfection is intentional craft.</div>
+      <div class="principle-tag">Texture Rule</div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">04</div>
+      <div class="principle-title">DUAL SCRIPT TENSION</div>
+      <div class="principle-body">The 断斬 kanji and Latin DANZAN exist in intentional contrast. Never homogenise them. The calligraphic and the constructed must maintain visible friction — that tension is the brand.</div>
+      <div class="principle-tag">Typography Rule</div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">05</div>
+      <div class="principle-title">MINIMAL COLOUR, MAXIMUM FORCE</div>
+      <div class="principle-body">Only 4 colours. Their impact comes from bold ratio and ruthless restraint, not variety. Red is never decorative — it marks the cut. Teal provides the shadow.</div>
+      <div class="principle-tag">Colour Rule</div>
+    </div>
+    <div class="principle">
+      <div class="principle-num">06</div>
+      <div class="principle-title">ASYMMETRY IS STRUCTURE</div>
+      <div class="principle-body">Deliberate imbalance creates kinetic energy. Offset compositions, diagonal reads, and broken symmetry should feel purposeful — as if the design just stopped moving a moment ago.</div>
+      <div class="principle-tag">Layout Rule</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="doc-footer">
+  <div class="footer-logo">DANZAN · 断斬</div>
+  <div class="footer-meta">Design Architecture v1.0 · @JIEJOE 2026 · All Rights Reserved</div>
+</div>
+
+</html>

@@ -1,0 +1,678 @@
+================================================================================
+  BIZIQ — BUSINESS INTELLIGENCE CHATBOT
+  DEVELOPER DOCUMENTATION v1.0
+  Project: BizIQ | Date: June 2026 | Author: @JIEJOE
+================================================================================
+
+--------------------------------------------------------------------------------
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+
+  1.  Project Overview
+  2.  Goals & Purpose
+  3.  Tech Stack
+  4.  Project Structure
+  5.  Features to Build
+  6.  API Integration (Gemini & Anthropic)
+  7.  File Upload System
+  8.  Live Web Search (Grounding)
+  9.  Chat & Streaming Architecture
+  10. UI Layout & Components
+  11. System Prompt & AI Behaviour
+  12. State Management
+  13. Environment & Configuration
+  14. Error Handling
+  15. Future Enhancements
+  16. Key Notes for Developer
+
+================================================================================
+1. PROJECT OVERVIEW
+================================================================================
+
+BizIQ is a NotebookLM-style business intelligence chatbot built as a
+single-page React application. It allows users to:
+
+  - Ask questions about business, economics, finance, and commerce
+  - Upload their own documents (PDFs, CSVs, TXTs) as knowledge sources
+  - Get responses grounded in live web search results (via Google Search)
+  - Stream AI responses in real time for a fast, interactive experience
+
+The interface is split into two panels:
+  LEFT  → Source management sidebar (file uploads, settings)
+  RIGHT → Chat interface (messages, input, streaming output)
+
+Think of it as a private business analyst that can read your documents AND
+search the web at the same time.
+
+================================================================================
+2. GOALS & PURPOSE
+================================================================================
+
+PRIMARY GOAL:
+  Build a production-ready AI chatbot specialized in business intelligence,
+  capable of answering questions from both uploaded documents and live web data.
+
+TARGET USERS:
+  - Business analysts and consultants
+  - Finance professionals and investors
+  - Entrepreneurs and startup founders
+  - Economics students and researchers
+  - Anyone needing quick, reliable business/economic insights
+
+CORE DIFFERENTIATORS vs. generic chatbots:
+  - Domain-specialist: tuned exclusively for business/commerce/economics
+  - Document grounding: users upload their own files as context
+  - Live search: real-time web data via Google Search grounding
+  - NotebookLM-style UX: sidebar sources + main chat panel
+  - Streaming: responses appear word-by-word, not all at once
+
+================================================================================
+3. TECH STACK
+================================================================================
+
+  Framework       : React 18 (JSX, hooks)
+  Bundler         : Vite (recommended) or Create React App
+  Styling         : Pure CSS-in-JS (no external CSS library required)
+  Fonts           : Google Fonts — DM Serif Display + DM Sans
+  AI Backend      : Google Gemini API (primary) OR Anthropic Claude API (alt)
+  File Reading    : Native FileReader Web API (no library needed)
+  HTTP            : Native fetch() with ReadableStream for SSE streaming
+  State           : React useState + useRef + useCallback (no Redux needed)
+  No dependencies beyond React itself for the core app.
+
+  Optional (for production):
+    - pdfjs-dist   : For proper PDF text extraction (currently reads as base64)
+    - mammoth      : For .docx Word document reading
+    - papaparse    : For structured CSV parsing
+
+================================================================================
+4. PROJECT STRUCTURE
+================================================================================
+
+  biziq/
+  ├── src/
+  │   ├── App.jsx                  ← Main component (entire app lives here)
+  │   ├── main.jsx                 ← React entry point
+  │   ├── api/
+  │   │   ├── gemini.js            ← Gemini API streaming call
+  │   │   └── anthropic.js         ← Anthropic API streaming call
+  │   ├── utils/
+  │   │   ├── fileReader.js        ← File-to-text conversion helpers
+  │   │   ├── markdown.js          ← Simple markdown → HTML renderer
+  │   │   └── formatters.js        ← File size, time formatters
+  │   ├── components/
+  │   │   ├── Sidebar.jsx          ← Left panel: sources + settings
+  │   │   ├── ChatPanel.jsx        ← Right panel: messages + input
+  │   │   ├── MessageBubble.jsx    ← Single message display
+  │   │   ├── UploadZone.jsx       ← Drag-and-drop file area
+  │   │   ├── SourceItem.jsx       ← Individual uploaded file card
+  │   │   ├── WelcomeScreen.jsx    ← Shown when chat is empty
+  │   │   └── SuggestionCard.jsx   ← Quick-start prompt buttons
+  │   └── styles/
+  │       └── globals.css          ← CSS variables + reset
+  ├── public/
+  │   └── index.html
+  ├── .env                         ← API keys (never commit this)
+  ├── .env.example                 ← Template for env vars
+  ├── package.json
+  └── vite.config.js
+
+  NOTE: The delivered .jsx file is a single-file version of all of the above.
+  The developer should split it into the structure above for maintainability.
+
+================================================================================
+5. FEATURES TO BUILD
+================================================================================
+
+  [REQUIRED — CORE]
+
+  F-01  CHAT INTERFACE
+        - Multi-turn conversation with memory of previous messages
+        - User messages on the right, AI responses on the left
+        - Timestamps on each message
+        - Auto-scroll to latest message
+        - "Enter" to send, "Shift+Enter" for new line
+
+  F-02  STREAMING RESPONSES
+        - AI responses stream word-by-word using Server-Sent Events (SSE)
+        - Blinking cursor appears at the end of a streaming message
+        - Loading dots shown while waiting for first token
+        - Message updates in real time as chunks arrive
+
+  F-03  FILE UPLOAD SYSTEM
+        - Drag-and-drop or click-to-browse file picker
+        - Supported formats: PDF, TXT, CSV, MD, JSON, XLSX
+        - Maximum file size: 10 MB per file
+        - Files are read into memory as text strings
+        - File contents are injected into the AI system prompt as context
+        - Files shown in the sidebar with name, size, and file type icon
+        - Remove button (×) to delete individual files from context
+
+  F-04  LIVE WEB SEARCH (GOOGLE GROUNDING)
+        - Toggle switch in sidebar to enable/disable
+        - When enabled, passes { google_search: {} } as a tool to Gemini API
+        - Gemini automatically searches when relevant to the query
+        - Only available in Gemini API mode (not Anthropic)
+        - Status badge in header shows "Live Search" when active
+
+  F-05  DUAL API SUPPORT
+        - Dropdown to switch between Gemini API and Anthropic Claude API
+        - Password field for API key entry (stored in component state only)
+        - Different endpoint logic depending on selected mode
+        - API key is NEVER stored in localStorage or sent anywhere except the API
+
+  F-06  WELCOME SCREEN
+        - Shown when chat history is empty
+        - 6 suggestion cards with quick-start business questions
+        - Clicking a card populates the input field
+        - Disappears when first message is sent
+
+  F-07  MARKDOWN RENDERING
+        - AI responses render formatted text (not raw markdown symbols)
+        - Support: H1/H2/H3, bold, italic, bullet lists, numbered lists,
+          inline code, paragraph breaks
+        - No external markdown library needed — use regex-based renderer
+
+  F-08  SIDEBAR SETTINGS
+        - API mode selector (Gemini / Anthropic)
+        - API key input field
+        - Live search toggle (Gemini only)
+        - Source count and response count display
+        - "Clear chat" button to reset conversation
+
+  [OPTIONAL — ENHANCEMENTS]
+
+  F-09  CONTEXT CACHING
+        - Cache uploaded file contents server-side using Gemini caching API
+        - Reduces token cost when re-querying the same documents
+
+  F-10  CITATION DISPLAY
+        - Show grounding sources when Google Search is used
+        - Parse groundingMetadata from Gemini response
+        - Display clickable source links below AI response
+
+  F-11  CONVERSATION EXPORT
+        - Export full chat history as a .txt or .pdf file
+        - "Download" button in the chat header
+
+  F-12  THINKING MODE
+        - Toggle to enable Gemini thinking (thinkingLevel: "high")
+        - Show thought summary in a collapsible section above the answer
+
+================================================================================
+6. API INTEGRATION (GEMINI & ANTHROPIC)
+================================================================================
+
+--- GEMINI API ---
+
+  Endpoint (streaming):
+    POST https://generativelanguage.googleapis.com/v1beta/models/
+         gemini-3.5-flash:streamGenerateContent?key={API_KEY}&alt=sse
+
+  Authentication:
+    API key passed as query parameter: ?key={API_KEY}
+    Get key from: https://aistudio.google.com/app/apikey
+
+  Request Body (JSON):
+    {
+      "system_instruction": {
+        "parts": [{ "text": "<system prompt string>" }]
+      },
+      "contents": [
+        { "role": "user",  "parts": [{ "text": "user message" }] },
+        { "role": "model", "parts": [{ "text": "ai response" }] },
+        { "role": "user",  "parts": [{ "text": "next message" }] }
+      ],
+      "tools": [{ "google_search": {} }],  // only when live search is ON
+      "generationConfig": {
+        "temperature": 0.7,
+        "maxOutputTokens": 2048
+      }
+    }
+
+  IMPORTANT: Gemini uses "model" (not "assistant") for AI role.
+  IMPORTANT: Roles must alternate user → model → user → model.
+
+  Response parsing (SSE):
+    Each SSE line starts with "data: "
+    Parse the JSON and extract:
+      parsed.candidates[0].content.parts[0].text
+
+  Model options (use one of):
+    gemini-3.5-flash          ← Recommended (fast, smart, thinking enabled)
+    gemini-3.1-flash-lite     ← Cheaper, faster, less capable
+    gemini-2.5-pro            ← Most capable, higher cost
+
+--- ANTHROPIC CLAUDE API ---
+
+  Endpoint (streaming):
+    POST https://api.anthropic.com/v1/messages
+
+  Headers:
+    Content-Type: application/json
+    x-api-key: {API_KEY}
+    anthropic-version: 2023-06-01
+
+  Request Body (JSON):
+    {
+      "model": "claude-sonnet-4-20250514",
+      "max_tokens": 2048,
+      "stream": true,
+      "system": "<system prompt string>",
+      "messages": [
+        { "role": "user",      "content": "user message" },
+        { "role": "assistant", "content": "ai response" },
+        { "role": "user",      "content": "next message" }
+      ]
+    }
+
+  IMPORTANT: Anthropic uses "assistant" (not "model") for AI role.
+  IMPORTANT: System prompt is a top-level field, not inside messages.
+  NOTE: Google Search grounding is NOT available for Anthropic API.
+
+  Response parsing (SSE):
+    Parse lines starting with "data: "
+    Extract: parsed.delta.text
+
+================================================================================
+7. FILE UPLOAD SYSTEM
+================================================================================
+
+SUPPORTED FILE TYPES:
+  .txt  → Read as plain text via FileReader.readAsText()
+  .md   → Read as plain text via FileReader.readAsText()
+  .csv  → Read as plain text; AI can parse the structure
+  .json → Read as plain text; AI can understand JSON structure
+  .pdf  → Read as base64 via FileReader.readAsDataURL()
+          NOTE: For production, use pdfjs-dist to extract actual text
+          from PDF pages, otherwise only the raw base64 is passed
+  .xlsx → Requires SheetJS (xlsx library) to convert to CSV string
+
+FILE SIZE LIMIT:
+  10 MB per file (enforce in frontend before reading)
+  Soft limit on text passed to AI: 50,000 characters per file
+  (to avoid exceeding Gemini's context window)
+
+HOW CONTEXT INJECTION WORKS:
+  1. User uploads a file → it gets read into state as { name, size, text }
+  2. Before every API call, ALL uploaded file texts are concatenated
+  3. They are appended to the system prompt:
+       "The user has uploaded the following documents:\n\n
+        --- SOURCE: filename.pdf ---\n
+        [file text content here]\n\n
+        --- SOURCE: report.csv ---\n
+        [csv content here]"
+  4. This runs on EVERY message (stateless API — no memory between calls)
+
+DRAG AND DROP:
+  - Attach onDragOver, onDragLeave, onDrop to the upload zone div
+  - Call e.preventDefault() in onDragOver to allow dropping
+  - Read files from e.dataTransfer.files in onDrop handler
+  - Add a visual "drag active" state (border highlight)
+
+================================================================================
+8. LIVE WEB SEARCH (GROUNDING)
+================================================================================
+
+HOW IT WORKS (Gemini only):
+  1. Add { "google_search": {} } to the "tools" array in the request
+  2. Gemini automatically decides when to search and what to search for
+  3. It synthesises web results into the response
+  4. groundingMetadata is returned with sources used
+
+ENABLING/DISABLING:
+  - useSearch state variable (boolean)
+  - Toggle in sidebar via a checkbox toggle component
+  - Only add the tools array when useSearch === true
+
+SHOWING CITATIONS (optional enhancement):
+  After the response, parse:
+    response.candidates[0].groundingMetadata.groundingChunks
+  Each chunk has:
+    chunk.web.title  → source name
+    chunk.web.uri    → source URL
+  Display these as clickable footnotes below the message.
+
+IMPORTANT: Google Search grounding is ONLY available for Gemini models.
+When the user switches to Anthropic mode, disable and hide the toggle.
+
+================================================================================
+9. CHAT & STREAMING ARCHITECTURE
+================================================================================
+
+MESSAGE DATA STRUCTURE:
+  {
+    role:    "user" | "assistant",
+    content: string,
+    time:    string (e.g. "14:32"),
+    loading: boolean  // true only while streaming placeholder
+  }
+
+CONVERSATION FLOW:
+  1. User types message and hits Enter
+  2. Validate: input not empty, API key present
+  3. Add user message to messages array
+  4. Add placeholder assistant message { loading: true, content: "" }
+  5. Call streaming API function
+  6. As each chunk arrives (onChunk callback):
+       - Append chunk to accumulated string
+       - Update the last message in state with new content
+  7. When stream ends: set streaming = false
+  8. On error: remove placeholder, show error banner
+
+SSE PARSING PATTERN (for both APIs):
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const text = decoder.decode(value, { stream: true });
+    // split by newlines, find "data: " lines, parse JSON
+    // extract text delta, call onChunk(delta)
+  }
+
+IMPORTANT RULES FOR GEMINI CONVERSATION HISTORY:
+  - Roles must alternate: user, model, user, model...
+  - Never send two consecutive "user" or "model" messages
+  - First message must always be "user"
+  - Map "assistant" to "model" before sending to Gemini
+
+================================================================================
+10. UI LAYOUT & COMPONENTS
+================================================================================
+
+OVERALL LAYOUT:
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  [SIDEBAR 280px fixed]  │  [MAIN CHAT — flex: 1]               │
+  │                         │                                       │
+  │  Brand Header           │  Chat Header (title + status badges) │
+  │  ─────────────────      │  ─────────────────────────────────── │
+  │  Section: Sources       │                                       │
+  │  [ Upload Zone ]        │  Messages Area (scrollable)          │
+  │                         │    - Welcome screen (if empty)       │
+  │  Source List            │    - User message bubbles            │
+  │  (scrollable)           │    - AI response bubbles             │
+  │                         │    - Streaming cursor                │
+  │  ─────────────────      │                                       │
+  │  Settings               │  ─────────────────────────────────── │
+  │  - API mode dropdown    │  Input Area                          │
+  │  - API key field        │    - Textarea (auto-resize)          │
+  │  - Search toggle        │    - Send button                     │
+  │  - Stats + clear        │    - Attach / Search toggle buttons  │
+  └─────────────────────────────────────────────────────────────────┘
+
+COLOR SCHEME (CSS variables):
+  --bg:         #0c0e13   (main background)
+  --surface:    #13161e   (sidebar, header, input area)
+  --surface2:   #1a1e2a   (hovered items, inputs)
+  --surface3:   #20253a   (active states)
+  --border:     rgba(255,255,255,0.07)
+  --border2:    rgba(255,255,255,0.12)
+  --accent:     #3b82f6   (blue — primary actions)
+  --accent2:    #6366f1   (indigo — gradient pair)
+  --gold:       #f59e0b   (search badge)
+  --green:      #10b981   (sources badge, status dot)
+  --red:        #ef4444   (errors, remove button)
+  --text:       #e8eaf0   (primary text)
+  --text2:      #9ca3af   (secondary text)
+  --text3:      #6b7280   (muted/tertiary text)
+
+TYPOGRAPHY:
+  Display/Headers : DM Serif Display (Google Fonts)
+  Body/UI         : DM Sans (Google Fonts)
+  Code            : monospace system font
+
+KEY COMPONENT BEHAVIOURS:
+
+  Textarea (chat input):
+    - Auto-resizes based on content (max height: 140px)
+    - Enter key sends message
+    - Shift+Enter inserts newline
+    - Disabled while streaming
+
+  Send Button:
+    - Shows ↑ arrow when idle
+    - Shows ⏳ when streaming
+    - Disabled when input is empty or streaming
+
+  Upload Zone:
+    - Dashed border becomes solid blue on hover or drag
+    - Background tints blue on drag-over
+    - Hidden native <input type="file"> triggered on click
+
+  Message Bubbles:
+    - User: gradient blue background (right-aligned)
+    - AI: dark surface card with border (left-aligned)
+    - Streaming AI message: accent-colored border + glow shadow
+    - Blinking cursor at end of streaming text
+
+================================================================================
+11. SYSTEM PROMPT & AI BEHAVIOUR
+================================================================================
+
+The system prompt defines BizIQ's personality and scope. It must be sent
+with EVERY API request (APIs are stateless — no memory between calls).
+
+SYSTEM PROMPT (exact text to use):
+
+  "You are BizIQ — a highly knowledgeable business intelligence analyst
+   specializing in:
+   • Business strategy, management, and operations
+   • Commerce, trade, supply chains, and logistics
+   • Economics — macro, micro, behavioural, international
+   • Financial markets, investing, corporate finance, and accounting
+   • Entrepreneurship, startups, venture capital, and innovation
+   • Marketing, branding, consumer behaviour, and sales
+   • Regulatory environments, compliance, and legal frameworks
+   • Industry analysis — tech, retail, manufacturing, healthcare, finance
+
+   When answering:
+   - Be analytical, precise, and cite frameworks (Porter's Five Forces,
+     SWOT, DCF, etc.) when relevant
+   - Use structured responses with clear sections for complex topics
+   - Ground claims in economic/financial principles
+   - If you have access to uploaded documents, reference and analyse them
+   - If web search results are provided, synthesise them into your answer
+   - Clarify when you're speculating vs. stating established fact
+   - Use professional business language but remain accessible
+
+   Always end complex analyses with a concise Key Takeaway summary."
+
+DOCUMENT INJECTION (appended to system prompt when files are uploaded):
+  "\n\nThe user has uploaded the following documents for analysis:\n\n
+   --- SOURCE: [filename] ---\n[file text content]\n\n
+   --- SOURCE: [filename2] ---\n[file text content]"
+
+================================================================================
+12. STATE MANAGEMENT
+================================================================================
+
+All state lives in the root App component and is passed down as props.
+No external state library is needed.
+
+STATE VARIABLES:
+  messages     : array   — full conversation history
+  input        : string  — current textarea value
+  sources      : array   — uploaded files { id, name, size, text, type }
+  streaming    : boolean — true while AI is generating
+  error        : string  — error message to display (empty = no error)
+  useSearch    : boolean — whether Google Search grounding is enabled
+  apiKey       : string  — user's API key (sensitive — handle carefully)
+  apiMode      : string  — "gemini" | "anthropic"
+  drag         : boolean — drag-over state for upload zone
+
+KEY REFS:
+  messagesEndRef   : div at bottom of message list — used for auto-scroll
+  textareaRef      : the input textarea — for focus management
+  fileInputRef     : hidden file input — triggered programmatically
+
+DERIVED VALUES (computed, not stored):
+  canSend          : input.trim().length > 0 && !streaming && apiKey.trim()
+  sourceCount      : sources.length
+  hasMessages      : messages.length > 0
+
+================================================================================
+13. ENVIRONMENT & CONFIGURATION
+================================================================================
+
+.env file (create this, never commit to git):
+  VITE_GEMINI_API_KEY=AIza...
+  VITE_ANTHROPIC_API_KEY=sk-ant-...
+
+.env.example (commit this as a template):
+  VITE_GEMINI_API_KEY=your_gemini_api_key_here
+  VITE_ANTHROPIC_API_KEY=your_anthropic_api_key_here
+
+NOTE: In the current implementation, the user enters their API key directly
+in the UI (password field). This is appropriate for a personal/demo tool.
+
+For a production multi-user deployment:
+  - Move API calls to a backend (Node.js / Python)
+  - Never expose API keys in frontend code or env vars
+  - Use a proxy server that authenticates users first
+  - Implement rate limiting per user
+
+CORS NOTE:
+  The Gemini API allows direct browser calls with an API key.
+  The Anthropic API may block browser calls due to CORS.
+  If Anthropic CORS errors occur, route through a backend proxy.
+
+================================================================================
+14. ERROR HANDLING
+================================================================================
+
+ERRORS TO HANDLE:
+
+  "No API key"
+    → Trigger: user sends without entering API key
+    → Show: "Please enter your API key in the settings panel."
+
+  "API error 400"
+    → Usually malformed request (wrong role alternation, bad JSON)
+    → Show: "Request error. Check your message format."
+
+  "API error 401 / 403"
+    → Invalid or expired API key
+    → Show: "Invalid API key. Please check your key and try again."
+
+  "API error 429"
+    → Rate limited
+    → Show: "Rate limit reached. Please wait a moment and try again."
+
+  "API error 500"
+    → Server error on Google/Anthropic side
+    → Show: "The AI service is temporarily unavailable. Try again shortly."
+
+  "File too large"
+    → File exceeds 10 MB
+    → Show: "File [name] is too large. Maximum size is 10 MB."
+
+  "File read failed"
+    → FileReader error
+    → Show: "Failed to read [name]. Please try a different file."
+
+  "Network error / fetch failed"
+    → No internet or API unreachable
+    → Show: "Network error. Check your internet connection."
+
+ERROR DISPLAY PATTERN:
+  - Show error in a dismissable banner above the input area
+  - Styled with red background and ⚠️ icon
+  - Auto-dismiss after user fixes the issue or starts a new message
+  - On error during streaming: remove the placeholder assistant message
+
+================================================================================
+15. FUTURE ENHANCEMENTS
+================================================================================
+
+  PHASE 2 (Post-MVP):
+  ─────────────────
+  - PDF text extraction (pdfjs-dist) for proper PDF reading
+  - Word document support (mammoth.js for .docx)
+  - Google Search citations shown as footnotes in responses
+  - Conversation export as PDF or TXT
+  - Multiple chat sessions (tabs or history list)
+  - Thinking mode toggle (thinkingLevel: "high" for deep analysis)
+
+  PHASE 3 (Advanced):
+  ───────────────────
+  - Backend proxy server (Node.js/Express) for secure API key handling
+  - User accounts + conversation persistence (database)
+  - File Search store (Gemini RAG) for large document collections
+  - Context caching (Gemini) to reduce cost on repeated queries
+  - Multimodal: accept image uploads (charts, financial statements)
+  - Voice input/output (Gemini Live API)
+  - Team workspace (shared sources, shared conversations)
+  - Integration with financial data APIs (stock prices, economic indicators)
+
+================================================================================
+16. KEY NOTES FOR DEVELOPER
+================================================================================
+
+  1.  START WITH THE SINGLE .jsx FILE
+      The provided business-intel-chatbot.jsx is the complete working app.
+      Get it running first, then refactor into components as needed.
+
+  2.  GEMINI ROLE NAMING
+      Always map "assistant" → "model" when sending history to Gemini.
+      Roles must strictly alternate user/model. Validate before every call.
+
+  3.  SSE STREAMING
+      Use ReadableStream + TextDecoder for parsing. Do NOT use the
+      EventSource API — it doesn't support POST requests.
+
+  4.  FILE CONTENT TRUNCATION
+      Slice file text to 50,000 characters before injecting into system
+      prompt. Gemini has a large context window but injecting 10 huge
+      files will increase cost and latency significantly.
+
+  5.  API KEY SECURITY
+      In the current design, the API key lives in React state only.
+      It is passed directly in the API call headers/params. It is NOT
+      stored in localStorage, cookies, or any persistent storage.
+      For production, move all API calls to a backend.
+
+  6.  PDF READING LIMITATION
+      The current FileReader.readAsDataURL() approach for PDFs gives
+      you base64 — NOT extracted text. Gemini 3.5 Flash can sometimes
+      understand base64 PDF content, but it is unreliable.
+      For production: install pdfjs-dist and extract page text properly.
+
+  7.  GOOGLE SEARCH ONLY ON GEMINI
+      The google_search grounding tool is exclusive to the Gemini API.
+      When apiMode === "anthropic", hide the search toggle completely
+      and do not include any tools in the request body.
+
+  8.  STREAMING STATE UPDATE PATTERN
+      Do NOT use functional updates inside the onChunk callback if you
+      are closing over the messages array. Instead, accumulate the full
+      text in a local variable and call setMessages with a fresh array
+      built from newMessages + the updated assistant message.
+
+  9.  TEXTAREA AUTO-RESIZE
+      Set height to "auto" first, then set it to scrollHeight to force
+      the browser to recalculate. Wrap in a useEffect that runs when
+      the input value changes.
+
+  10. SUGGESTION CARDS
+      The 6 starter suggestions on the welcome screen should cover
+      different domains: market trends, valuation, frameworks, macro
+      economics, finance theory, and supply chain. Give users an
+      immediate sense of what BizIQ can do.
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================
+
+  Project     : BizIQ Business Intelligence Chatbot
+  Version     : 1.0
+  Stack       : React + Gemini API + Google Search Grounding
+  UI Pattern  : NotebookLM-style (sidebar sources + main chat)
+  Prepared by : @JIEJOE — Design & Architecture
+  Date        : June 2026
+
+  For questions about the design system (colours, typography, spacing)
+  refer to the DANZAN Design Architecture Documentation.
+
+================================================================================
